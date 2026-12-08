@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172b3a">
+  <title>Ruang Arah</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--navy:#172b3a;--navy2:#223e50;--cream:#f5f1e8;--paper:#fffdf8;--gold:#c6a66b;--ink:#25313a;--muted:#6d7880;--line:#e7e0d4;--green:#527568}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 Inter,system-ui,Arial,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--navy);color:white;font-weight:650}
+    button.secondary{background:#e9e3d8;color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}
+    .shell{min-height:100vh}.top{background:var(--navy);color:white;padding:18px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.4px}.brand small{display:block;font:10px/1.5 system-ui;letter-spacing:2.4px;color:#d7c39d;text-transform:uppercase}
+    .wrap{max-width:1180px;margin:auto;padding:24px 18px 56px}.muted{color:var(--muted)}.hidden{display:none!important}
+    .auth{max-width:430px;margin:8vh auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 12px 35px #172b3a0d}
+    h1,h2,h3{line-height:1.2}h1{font:34px Georgia,serif;margin:0 0 8px}h2{font:25px Georgia,serif;margin:0 0 14px}h3{font-size:17px;margin:0 0 8px}
+    label{display:block;font-size:13px;font-weight:700;margin:14px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+    .tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1}.tabs button.active{background:var(--gold);color:#172b3a}
+    .layout{display:grid;grid-template-columns:235px 1fr;gap:22px;margin-top:24px}.side{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;height:max-content;position:sticky;top:16px}
+    .nav{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:600;margin:3px 0}.nav.active,.nav:hover{background:#eee8dc}
+    .content{min-width:0}.hero{background:var(--navy);color:white;padding:26px;border-radius:18px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #c6a66b66;border-radius:50%;right:-45px;top:-60px;box-shadow:0 0 0 22px #c6a66b12,0 0 0 48px #c6a66b0b}
+    .hero p{color:#d9e0e4;max-width:600px}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px}.metric{font:30px Georgia,serif;color:var(--navy)}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:19px;margin-top:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .pill{display:inline-block;border-radius:99px;background:#eee8dc;color:var(--navy);padding:4px 9px;font-size:11px;font-weight:750}
+    .listitem{padding:13px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.notice{padding:12px 14px;border-radius:10px;background:#f1eadc;color:#5c4a2d;font-size:13px}
+    .campus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.campus .card{margin:0}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nav{font-size:13px;padding:9px}.cards{grid-template-columns:1fr 1fr}.campus,.grid2{grid-template-columns:1fr}.brand{font-size:22px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">Ruang Arah<small>Ruang Tumbuh · Ruang Berproses</small></div>
+    <div id="topUser" class="muted" style="color:#d8e0e4;font-size:12px">Persiapan masa depan</div>
+  </header>
+
+  <main id="authView" class="wrap">
+    <section class="auth">
+      <div class="eyebrow">Arahkan langkahmu</div>
+      <h1>Mulai dari sini.</h1>
+      <p class="muted">Ruang belajar bersama untuk merencanakan, menjalani, dan mengevaluasi persiapan studi.</p>
+      <div class="tabs"><button id="loginTab" class="active" type="button">Masuk</button><button id="registerTab" class="secondary" type="button">Daftar</button></div>
+      <form id="authForm">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+        <label for="password">Kata sandi</label><input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimal 6 karakter">
+        <div id="nameWrap" class="hidden"><label for="displayName">Nama</label><input id="displayName" placeholder="Nama yang ditampilkan"></div>
+        <button id="authSubmit" style="width:100%;margin-top:18px" type="submit">Masuk</button>
+        <p id="authMessage" class="muted" role="status" style="font-size:13px"></p>
+      </form>
+      <div class="notice">Untuk sementara, isi URL proyek dan publishable key Supabase pada bagian konfigurasi di file ini sebelum menguji login. Jangan pernah memasukkan service_role key ke website.</div>
+    </section>
+  </main>
+
+  <main id="appView" class="wrap hidden">
+    <div class="hero"><div class="eyebrow">Perjalanan belajar 2027</div><h1>Setiap langkah punya arah.</h1><p>Rencanakan proses belajar, dokumentasikan karya, dan pantau perkembangan menuju jurusan yang dituju.</p></div>
+    <div class="layout">
+      <aside class="side" aria-label="Navigasi">
+        <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+        <button class="nav" data-page="profile">◎ &nbsp; Profil & Jurusan</button>
+        <button class="nav" data-page="learning">▤ &nbsp; Materi Pembelajaran</button>
+        <button class="nav" data-page="schedule">▦ &nbsp; Jadwal Belajar</button>
+        <button class="nav" data-page="portfolio">◇ &nbsp; Portofolio</button>
+        <button class="nav" data-page="progress">↗ &nbsp; Evaluasi & Progres</button>
+        <button class="nav" data-page="campus">⌖ &nbsp; Informasi PTN</button>
+        <button class="nav" data-page="files">▧ &nbsp; Penyimpanan</button>
+        <button id="logoutBtn" class="nav">⇥ &nbsp; Keluar</button>
+      </aside>
+      <section class="content" id="pageContent"></section>
+    </div>
+  </main>
+  <footer>RUANG ARAH · Belajar dengan tujuan, bertumbuh dengan proses.</footer>
+</div>
+<script>
+/* KONFIGURASI: isi dengan Project URL dan Publishable/anon key dari Supabase.
+   Jangan pernah gunakan service_role key di frontend. */
+const SUPABASE_URL = "ISI_PROJECT_URL";
+const SUPABASE_KEY = "ISI_PUBLISHABLE_KEY";
+let supabaseClient = null, authMode = "login", currentUser = null;
+const $ = (id)=>document.getElementById(id);
+const ready = SUPABASE_URL.startsWith("https://") && !SUPABASE_KEY.includes("ISI_");
+if (ready && window.supabase) supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function message(t){$("authMessage").textContent=t}
+function setMode(mode){
+  authMode=mode;
+  $("loginTab").classList.toggle("active",mode==="login");
+  $("registerTab").classList.toggle("active",mode==="register");
+  $("loginTab").classList.toggle("secondary",mode!=="login");
+  $("registerTab").classList.toggle("secondary",mode!=="register");
+  $("nameWrap").classList.toggle("hidden",mode!=="register");
+  $("authSubmit").textContent=mode==="login"?"Masuk":"Buat akun";
+  $("password").autocomplete=mode==="login"?"current-password":"new-password";
+  message("");
+}
+$("loginTab").onclick=()=>setMode("login");
+$("registerTab").onclick=()=>setMode("register");
+$("authForm").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  if(!supabaseClient){message("Konfigurasi Supabase belum diisi. Buka bagian KONFIGURASI di file index.html.");return}
+  const email=$("email").value.trim(), password=$("password").value;
+  $("authSubmit").disabled=true;message("Memproses...");
+  try{
+    let result;
+    if(authMode==="login") result=await supabaseClient.auth.signInWithPassword({email,password});
+    else result=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("displayName").value.trim()}}});
+    if(result.error) throw result.error;
+    if(authMode==="register" && !result.data.session){message("Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu masuk.");}
+    else if(result.data.user){currentUser=result.data.user;showApp();}
+  }catch(err){message(err.message||"Terjadi kesalahan.")}
+  finally{$("authSubmit").disabled=false}
+});
+function showApp(){
+  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");
+  $("topUser").textContent=currentUser?.email||"Pengguna Ruang Arah";
+  renderPage("dashboard");
+}
+const pages={
+ dashboard:`<div class="eyebrow">Ringkasan</div><h2>Dashboard</h2><p class="muted">Selamat datang di ruang prosesmu. Berikut gambaran struktur perjalanan belajar.</p>
+ <div class="cards"><div class="card"><div class="muted">Periode persiapan</div><div class="metric">2027</div><small>Januari–Desember</small></div><div class="card"><div class="muted">Target mingguan</div><div class="metric">192</div><small>4 mata pelajaran × 48 minggu</small></div><div class="card"><div class="muted">Proyek portofolio</div><div class="metric">24</div><small>12 proyek per peserta</small></div></div>
+ <div class="panel"><h3>Empat mata pelajaran utama</h3><div class="grid2"><div class="listitem">Matematika Tingkat Lanjut</div><div class="listitem">Fisika</div><div class="listitem">Kimia</div><div class="listitem">Biologi</div></div></div>
+ <div class="panel"><h3>Alur penggunaan</h3><p class="muted">Lengkapi profil → buka target mingguan → catat laporan belajar → unggah bukti → evaluasi progres.</p></div>`,
+ profile:`<div class="eyebrow">Identitas & tujuan</div><h2>Profil & Kenali Jurusan</h2><div class="panel"><h3>Ridho</h3><p>Prioritas: <b>Teknik Sipil</b><br>Alternatif: Arsitektur</p></div><div class="panel"><h3>Jupril</h3><p>Prioritas: <b>Teknik Lingkungan</b><br>Alternatif: Kehutanan</p></div><p class="notice">Profil ini merupakan data awal rancangan. Pengaturan profil personal dan workspace bersama akan dihubungkan ke database pada tahap integrasi berikutnya.</p>`,
+ learning:`<div class="eyebrow">Peta kompetensi</div><h2>Materi Pembelajaran</h2><p class="muted">Peta materi disusun untuk semester 3 sampai 6. Setiap topik nantinya memiliki indikator penguasaan, checklist, status, dan laporan belajar.</p><div class="panel"><h3>Semester 3–6</h3><div class="listitem">Semester 3 · Fondasi aljabar, mekanika, kimia dasar, dan biologi sel</div><div class="listitem">Semester 4 · Matriks, energi, kesetimbangan kimia, dan sistem tubuh</div><div class="listitem">Semester 5 · Vektor, gelombang, elektrokimia, dan genetika</div><div class="listitem">Semester 6 · Kalkulus, listrik-magnet, kimia berkelanjutan, dan bioteknologi</div></div>`,
+ schedule:`<div class="eyebrow">Rencana mingguan</div><h2>Jadwal Belajar</h2><p class="muted">Jadwal 48 minggu akan ditampilkan per semester, bulan, dan minggu.</p><div class="panel"><h3>Struktur target mingguan</h3><ol><li>Judul topik yang jelas</li><li>Indikator penguasaan yang dapat diamati</li><li>Checklist setiap indikator</li><li>Status belajar: Belum mulai, Sedang belajar, Dipahami, Mampu menerapkan</li><li>Laporan belajar dan unggah bukti</li></ol><p class="notice">Data target terperinci dan penyimpanan status akan dimasukkan setelah skema database dicocokkan.</p></div>`,
+ portfolio:`<div class="eyebrow">Karya & penerapan</div><h2>Portofolio</h2><p class="muted">Dua belas proyek per peserta, satu proyek setiap bulan.</p><div class="panel"><h3>Ridho · Teknik Sipil / Arsitektur</h3><p>Observasi bangunan · Tata ruang · Pengukuran ruang · Struktur · Vektor · Geometri · Material · Bentuk dan ruang · Analisis pengukuran · Mekanika sederhana · Bangunan berkelanjutan · Konsep desain</p></div><div class="panel"><h3>Jupril · Teknik Lingkungan / Kehutanan</h3><p>Observasi ekosistem · Interaksi organisme · Kualitas lingkungan · Masalah lingkungan · Pemetaan vegetasi · Aliran air · Pencemaran · Keanekaragaman hayati · Data lingkungan · Pengolahan limbah · Kualitas air · Konservasi</p></div>`,
+ progress:`<div class="eyebrow">Refleksi & perkembangan</div><h2>Evaluasi & Progres</h2><div class="panel"><h3>Ringkasan progres</h3><p class="muted">Progres mingguan, bulanan, semester, dan tahunan akan dihitung dari status target serta proyek yang tersimpan.</p><div class="notice">Belum ada progres yang ditampilkan karena akun dan data belajar belum dihubungkan ke workspace.</div></div>`,
+ campus:`<div class="eyebrow">Referensi perguruan tinggi</div><h2>Informasi PTN</h2><div class="campus"><div class="card"><h3>ITS</h3><p class="muted">Institut Teknologi Sepuluh Nopember</p></div><div class="card"><h3>UB</h3><p class="muted">Universitas Brawijaya</p></div><div class="card"><h3>UPNVJT</h3><p class="muted">UPN Veteran Jawa Timur</p></div><div class="card"><h3>UNDIP</h3><p class="muted">Universitas Diponegoro</p></div><div class="card"><h3>UM</h3><p class="muted">Universitas Negeri Malang</p></div></div>`,
+ files:`<div class="eyebrow">Dokumen pembelajaran</div><h2>Penyimpanan Online</h2><div class="panel"><h3>Area unggah berkas</h3><p class="muted">Bucket Supabase: <b>ruang-arah-files</b>. Batas berkas yang direncanakan: 10 MB per file.</p><p class="notice">Fitur unggah belum diaktifkan sebelum aturan akses workspace dan struktur metadata diuji. File akan dibuat privat dan hanya dapat diakses anggota workspace yang berhak.</p></div>`
+};
+function renderPage(key){
+  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
+  $("pageContent").innerHTML=pages[key]||pages.dashboard;
+}
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>renderPage(b.dataset.page)));
+$("logoutBtn").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("topUser").textContent="Persiapan masa depan";});
+if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>{if(data.session){currentUser=data.session.user;showApp()}});supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session){currentUser=session.user;showApp()}})}
+</script>
+</body>
+</html>
